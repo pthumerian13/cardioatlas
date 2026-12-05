@@ -65,7 +65,7 @@ window.KA = window.KA || {};
     for (let x = 0; x < w; x++) { let mn = 0, mx = 0; const i0 = Math.floor(x * per), i1 = Math.floor((x + 1) * per); for (let i = i0; i < i1; i++) { if (d[i] < mn) mn = d[i]; if (d[i] > mx) mx = d[i]; } c.moveTo(x + .5, h / 2 - mx * h * .45); c.lineTo(x + .5, h / 2 - mn * h * .45); }
     c.stroke();
     c.fillStyle = KA.ECG ? KA.ECG.resolveColor('var(--mut)') : '#777'; c.font = '600 12px Public Sans,sans-serif';
-    for (let k = 0; k < 2; k++) { const x1 = (k * 800 + 40) / 1600 * w, x2 = (k * 800 + 370) / 1600 * w; c.fillText('S1', x1 - 4, h - 6); c.fillText('S2', x2 - 4, h - 6); c.fillText(k ? '' : 'sistol', (x1 + x2) / 2 - 14, 14); c.fillText(k ? '' : 'diyastol', (x2 + (800 + 40) / 1600 * w) / 2 - 20, 14); }
+    for (let k = 0; k < 2; k++) { const x1 = (k * 800 + 40) / 1600 * w, x2 = (k * 800 + 370) / 1600 * w; c.fillText('S1', x1 - 4, h - 6); c.fillText('S2', x2 - 4, h - 6); c.fillText(k ? '' : KA.t('sistol', 'systole'), (x1 + x2) / 2 - 14, 14); c.fillText(k ? '' : KA.t('diyastol', 'diastole'), (x2 + (800 + 40) / 1600 * w) / 2 - 20, 14); }
     if (cursor >= 0) { const x = cursor / 1600 * w; c.strokeStyle = KA.ECG.resolveColor('var(--art)'); c.lineWidth = 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
   }
   KA.Sound = { render, play, stop, playing, pos, drawPhono };

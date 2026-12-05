@@ -49,7 +49,7 @@ window.KA = window.KA || {};
     const [vy, vh] = box.v; out += `<text x="${L - 6}" y="${vy + 10}" font-size="11" fill="${col.mut}" text-anchor="end">EDV</text><text x="${L - 6}" y="${vy + vh}" font-size="11" fill="${col.mut}" text-anchor="end">ESV</text>`;
     bands.forEach(b => { out += `<text x="${L}" y="${box[b.k][0] + 2}" dy="9" font-size="11" font-weight="700" fill="${col.mut}" dx="4" opacity="${b.k === 'p' ? 0 : 1}">${b.lab}</text>`; });
     // kapak olayları
-    [[150, 'MK kapanır'], [200, 'AK açılır'], [450, 'AK kapanır'], [540, 'MK açılır']].forEach(([t, s], i) => { out += `<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H - 18}" stroke="${col.mut}" stroke-dasharray="3 4"/>`; if (!narrow) out += `<text x="${x(t)}" y="${H - 4}" font-size="11" fill="${col.mut}" text-anchor="middle">${s}</text>`; });
+    [[150, 'MK kapanır'], [200, 'AK açılır'], [450, 'AK kapanır'], [540, 'MK açılır']].forEach(([t, s], i) => { out += `<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H - 18}" stroke="${col.mut}" stroke-dasharray="3 4"/>`; if (!narrow) out += `<text x="${x(t) + (i % 2 ? 4 : -4)}" y="${H - 4}" font-size="11" fill="${col.mut}" text-anchor="${i % 2 ? 'start' : 'end'}">${s}</text>`; });
     if (cursor != null) out += `<line x1="${x(cursor)}" x2="${x(cursor)}" y1="0" y2="${H - 18}" stroke="${col.c}" stroke-width="3"/>`;
     svg.innerHTML = out;
   }

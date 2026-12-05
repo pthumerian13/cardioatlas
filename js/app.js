@@ -1,5 +1,7 @@
 /* Kardiyo Atlas — uygulama */
 (function () {
+  KA.applyLang();
+  const T = KA.t, LOC = KA.LANG === 'en' ? 'en' : 'tr';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ul = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
@@ -38,7 +40,7 @@
   /* ---------- kaliper ---------- */
   function calipers(wrap) {
     const ov = document.createElement('canvas'); ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; wrap.appendChild(ov);
-    const box = document.createElement('div'); box.className = 'measure'; box.textContent = 'Kaliper: sürükleyerek ölçün'; wrap.appendChild(box);
+    const box = document.createElement('div'); box.className = 'measure'; box.textContent = T('Kaliper: sürükleyerek ölçün', 'Calipers: drag to measure'); wrap.appendChild(box);
     let a = null;
     const pos = e => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const draw = (p, q) => {
@@ -48,7 +50,7 @@
       x.setLineDash([]); x.strokeStyle = '#1f6feb'; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], p[1]); x.lineTo(q[0], q[1]); x.stroke();
       x.fillStyle = '#1f6feb'; [p, q].forEach(P => { x.beginPath(); x.arc(P[0], P[1], 4, 0, 7); x.fill(); });
       const dt = Math.abs(q[0] - p[0]) / mm * 40, dv = (p[1] - q[1]) / mm * .1;
-      box.textContent = `Δt ${Math.round(dt)} ms · ${(dt / 40).toFixed(1)} küçük kare · ${dt > 120 ? Math.round(60000 / dt) + '/dk' : '—'} · ΔV ${dv.toFixed(2)} mV (${(dv * 10).toFixed(1)} mm)`;
+      box.textContent = `Δt ${Math.round(dt)} ms · ${(dt / 40).toFixed(1)} ${T('küçük kare', 'small squares')} · ${dt > 120 ? Math.round(60000 / dt) + T('/dk', '/min') : '—'} · ΔV ${dv.toFixed(2)} mV (${(dv * 10).toFixed(1)} mm)`;
     };
     wrap.addEventListener('pointerdown', e => { a = pos(e); try { wrap.setPointerCapture(e.pointerId); } catch (_) { } draw(a, a); });
     wrap.addEventListener('pointermove', e => { if (a) draw(a, pos(e)); });
@@ -85,7 +87,7 @@
       <div class="index" role="listbox"><input type="search" placeholder="${ph}" aria-label="${ph}">${cats.map((c, i) => `<div class="cat">${esc(c)}</div>${items.filter(x => x.cat === i).map(x => `<button type="button" role="option" data-id="${x.id}" class="${x.id === sel ? 'on' : ''}">${esc(x.n)}</button>`).join('')}`).join('')}</div>`;
     host.addEventListener('click', e => { const b = e.target.closest('.index button'); if (b) onSel(b.dataset.id); });
     $('select', host).addEventListener('change', e => onSel(e.target.value));
-    $('.index input', host).addEventListener('input', e => { const q = e.target.value.toLocaleLowerCase('tr'); $$('.index button', host).forEach(b => b.hidden = q && !b.textContent.toLocaleLowerCase('tr').includes(q)); });
+    $('.index input', host).addEventListener('input', e => { const q = e.target.value.toLocaleLowerCase(LOC); $$('.index button', host).forEach(b => b.hidden = q && !b.textContent.toLocaleLowerCase(LOC).includes(q)); });
     return id => { $$('.index button', host).forEach(b => b.classList.toggle('on', b.dataset.id === id)); $('select', host).value = id; const on = $('.index button.on', host); if (on) { const L = $('.index', host); if (L.scrollHeight > L.clientHeight + 2) L.scrollTop += on.getBoundingClientRect().top - L.getBoundingClientRect().top - L.clientHeight / 3; else L.scrollLeft += on.getBoundingClientRect().left - L.getBoundingClientRect().left - 20; } };
   }
   function tabs(host, names, render, start = 0) {
@@ -165,10 +167,10 @@
     const det = $('#dis-detail');
     det.innerHTML = `<p class="mut small">${esc(KA.DCATS[d.cat])}</p><h2>${esc(d.n)}</h2><p class="lead">${esc(d.ozet)}</p><div id="dis-tabs"></div>`;
     tabs($('#dis-tabs'), ['Patogenez', 'Klinik', 'Tanı', 'Tedavi', 'İncelikler'], (i, p) => {
-      if (i === 0) p.innerHTML = sec('Etiyoloji ve risk faktörleri', ul(d.etiyo)) + sec('Patofizyoloji', `<p>${esc(d.pato)}</p>`) + `<p class="mut small">Modelde gösterilen: ${(a ? a.fx : d.fx).length ? 'hastalığa özgü yapısal değişiklikler ve akım jetleri' : 'dolaşım haritasında ilgili damar'}. Model üzerindeki yapılara dokunarak anatomiyi okuyun.</p>`;
+      if (i === 0) p.innerHTML = sec('Etiyoloji ve risk faktörleri', ul(d.etiyo)) + sec('Patofizyoloji', `<p>${esc(d.pato)}</p>`) + `<p class="mut small">${(a ? a.fx : d.fx).length ? T('Modelde gösterilen: hastalığa özgü yapısal değişiklikler ve akım jetleri.', 'Shown on the model: disease-specific structural changes and flow jets.') : T('Modelde gösterilen: dolaşım haritasında ilgili damar.', 'Shown on the model: the affected vessel on the circulation map.')} ${T('Model üzerindeki yapılara dokunarak anatomiyi okuyun.', 'Tap structures on the model to read their anatomy.')}</p>`;
       if (i === 1) { p.innerHTML = sec('Semptomlar ve klinik seyir', ul(d.klinik)) + sec('Fizik muayene', ul(d.muayene)) + (d.snd ? `<div class="box v"><b>Oskültasyon:</b> ${esc(KA.SOUNDS[d.snd].n)} — ${esc(KA.SOUNDS[d.snd].d)}<div class="row" style="margin-top:8px"><button class="btn ven" type="button" id="dis-snd">Sesi dinle</button><span class="mut small">Kulaklık önerilir</span></div><div class="phono" style="margin-top:8px"><canvas id="dis-phono"></canvas></div></div>` : '');
         if (d.snd) { const cv = $('#dis-phono'); KA.Sound.drawPhono(cv, KA.SOUNDS[d.snd].spec); $('#dis-snd').addEventListener('click', e => { if (KA.Sound.playing()) { KA.Sound.stop(); e.target.textContent = 'Sesi dinle'; } else { if (!KA.Sound.play(KA.SOUNDS[d.snd].spec)) toast('Bu tarayıcıda ses çalınamıyor.'); e.target.textContent = 'Durdur'; } }); } }
-      if (i === 2) { const P = d.ecg && byId(KA.PATTERNS, d.ecg); p.innerHTML = sec('Tanısal yaklaşım', ul(d.tani)) + (P ? `<h4>Örnek EKG: ${esc(P.name)}</h4><div class="ecgwrap"><canvas></canvas></div><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-pat="${P.id}">EKG atlasında incele</button></div>` : ''); if (P) { const w = $('.ecgwrap', p); KA.ECG.draw12($('canvas', w), P); calipers(w); } }
+      if (i === 2) { const P = d.ecg && byId(KA.PATTERNS, d.ecg); p.innerHTML = sec('Tanısal yaklaşım', ul(d.tani)) + (P ? `<h4>${T('Örnek EKG:', 'Example ECG:')} ${esc(P.name)}</h4><div class="ecgwrap"><canvas></canvas></div><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-pat="${P.id}">EKG atlasında incele</button></div>` : ''); if (P) { const w = $('.ecgwrap', p); KA.ECG.draw12($('canvas', w), P); calipers(w); } }
       if (i === 3) p.innerHTML = sec('Akut tedavi', ul(d.tedavi.akut)) + sec('Uzun dönem', ul(d.tedavi.uzun)) + sec('Girişimsel / cerrahi', ul(d.tedavi.girisim)) + (d.ilac.length ? sec('İlaçlar (mekanizma için dokunun)', drugChips(d.ilac)) : '') + (d.gir.length ? sec('Girişimler', procChips(d.gir)) : '');
       if (i === 4) { const qs = KA.QUIZ.filter(q => q.ref === d.id); p.innerHTML = (d.inci || []).map(x => `<div class="box c">${esc(x)}</div>`).join('') + (qs.length ? `<button class="btn pri" type="button" id="dis-q">Bu konudan ${qs.length} soru çöz</button>` : ''); if (qs.length) $('#dis-q').addEventListener('click', () => go('sinav', () => startQuiz('ref:' + d.id))); }
     });
@@ -189,7 +191,7 @@
     const r = byId(KA.ARR, id); if (!r) return; S.arr = id; save(); arrMark(id); arrCur = r;
     MON.segs = []; MON.T = 0; const rh = MON.set(r.rh);
     MR.set([...(r.fx || []), ...rh.fx, 'conduct'], [], r.hl || []); MR.layers({ cond: true });
-    $('#mon-lbl').textContent = 'DII · ' + r.n;
+    $('#mon-lbl').textContent = T('DII · ', 'II · ') + r.n;
     const det = $('#arr-detail');
     det.innerHTML = `<p class="mut small">${esc(KA.ACATS[r.cat])}</p><h2>${esc(r.n)}</h2><p class="lead">${esc(r.mech)}</p>
       ${r.sim.length ? `<div class="sec"><h4>Tedaviyi uygula ve monitörde izle</h4><div class="txbtns">${r.sim.map((s, i) => `<button type="button" class="k-${s.k}" data-i="${i}"><b>${esc(s.l)}</b>${esc(s.d || '')}</button>`).join('')}<button type="button" data-reset="1"><b>Başa al</b>Ritmi sıfırla</button></div></div>` : ''}
@@ -204,7 +206,7 @@
     if (s.k === 'sok') { MR.heart.shock(); MON.shockArt(); }
     const rh = MON.set(s.to, s.pause ? { key: 'asys', dur: s.pause } : null);
     setTimeout(() => { MR.heart.setEffects([...rh.fx, 'conduct'], true); MR.heart.highlight(arrCur.hl || []); MR.sync(); }, s.pause || 120);
-    $('#mon-lbl').textContent = 'DII · ' + (byId(KA.ARR, s.to === 'afs' ? 'af' : s.to === 'aflut4' ? 'aflut' : s.to === 'vpaced' ? 'paced' : s.to) || { n: s.to }).n + (s.to === 'afs' ? ' (hız kontrollü)' : s.to === 'aflut4' ? ' (4:1)' : '');
+    $('#mon-lbl').textContent = T('DII · ', 'II · ') + (byId(KA.ARR, s.to === 'afs' ? 'af' : s.to === 'aflut4' ? 'aflut' : s.to === 'vpaced' ? 'paced' : s.to) || { n: s.to }).n + (s.to === 'afs' ? T(' (hız kontrollü)', ' (rate-controlled)') : s.to === 'aflut4' ? ' (4:1)' : '');
     toast(s.msg);
   }
   function initArr() {
@@ -233,10 +235,10 @@
     patMark && patMark(id);
     const w = $('#pat-ecg'); KA.ECG.draw12($('canvas', w), P);
     const ax = KA.ECG.axisOf(P);
-    $('#pat-info').innerHTML = `<p class="mut small">${esc(P.cat)}</p><h2>${esc(P.name)}</h2><div class="box g"><b>Yorum:</b> ${esc(P.dx)}</div>${sec('Bulgular', ul(P.find))}<p class="small mut">Bu kayıttan hesaplanan QRS aksı: <b>${ax}°</b> (${axisClass(ax)})</p>`;
+    $('#pat-info').innerHTML = `<p class="mut small">${esc(P.cat)}</p><h2>${esc(P.name)}</h2><div class="box g"><b>Yorum:</b> ${esc(P.dx)}</div>${sec('Bulgular', ul(P.find))}<p class="small mut">${T('Bu kayıttan hesaplanan QRS aksı:', 'QRS axis calculated from this tracing:')} <b>${ax}°</b> (${axisClass(ax)})</p>`;
     if (ME) ME.set(P.heart || [], [], [], 'heart');
   }
-  function axisClass(a) { if (a >= -30 && a <= 90) return 'normal'; if (a < -30 && a >= -90) return 'sol aks sapması'; if (a > 90 && a <= 180) return 'sağ aks sapması'; return 'aşırı sağ / kuzeybatı aks'; }
+  function axisClass(a) { if (a >= -30 && a <= 90) return 'normal'; if (a < -30 && a >= -90) return T('sol aks sapması', 'left axis deviation'); if (a > 90 && a <= 180) return T('sağ aks sapması', 'right axis deviation'); return T('aşırı sağ / kuzeybatı aks', 'extreme right / north-west axis'); }
   function ekgTab(t) {
     S.ekgTab = t; save(); $$('#ekg-sub button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     const h = $('#ekg-body'); ME = null; patMark = null;
@@ -256,7 +258,7 @@
         <div class="card" style="margin-top:16px"><h3>Normal değerler</h3><table class="stack"><thead><tr><th>Parametre</th><th>Normal</th><th>Anlamı</th></tr></thead><tbody>${KA.NORMALS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div></div>`;
       $$('.step', h).forEach(s => s.addEventListener('click', () => { $$('.step', h).forEach(x => x.classList.toggle('on', x === s)); }));
       ME = makeModel($('#terr-model'), { circ: false, toggles: ['cor'], legend: false });
-      $('#terr').addEventListener('click', e => { const c = e.target.closest('[data-t]'); if (!c) return; const T = KA.TERRITORY[+c.dataset.t]; $$('#terr [data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === c.dataset.t)); $('#terr-info').innerHTML = `<b>${T.wall}</b> · ${T.leads.join(', ')} · Sorumlu arter: <b>${T.art}</b>`; ME.set(T.fx, [], []); });
+      $('#terr').addEventListener('click', e => { const c = e.target.closest('[data-t]'); if (!c) return; const T = KA.TERRITORY[+c.dataset.t]; $$('#terr [data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === c.dataset.t)); $('#terr-info').innerHTML = `<b>${T.wall}</b> · ${T.leads.join(', ')} · ${KA.t('Sorumlu arter:', 'Culprit artery:')} <b>${T.art}</b>`; ME.set(T.fx, [], []); });
     }
     if (t === 'araclar') {
       h.innerHTML = `<div class="calc"><div class="card"><h3>QRS aksı (hekzaksiyel sistem)</h3><p class="mut small">I ve aVF’deki net QRS genliğini (R − S, mm) girin.</p>
@@ -276,12 +278,12 @@
         const I = +$('#ax-i').value, F = +$('#ax-f').value; $('#ax-i-v').textContent = I; $('#ax-f-v').textContent = F;
         const a = Math.round(Math.atan2(F, I) * 180 / Math.PI); const r = Math.min(105, 12 * Math.hypot(I, F));
         hex.innerHTML = sector(-30, 90, '#11804a') + sector(-90, -30, '#d39a00') + sector(90, 180, '#2856c4') + sector(-180, -90, '#b3122e') + LS.map(([n, d]) => { const c = Math.cos(d * Math.PI / 180), s = Math.sin(d * Math.PI / 180); return `<line x1="${-110 * c}" y1="${-110 * s}" x2="${110 * c}" y2="${110 * s}" stroke="var(--mut)" stroke-width="1"/><text x="${122 * c}" y="${122 * s + 4}" font-size="11" text-anchor="middle" fill="var(--ink)" font-weight="700">${n}</text>`; }).join('') + `<circle r="110" fill="none" stroke="var(--line)"/>` + (I || F ? `<line x1="0" y1="0" x2="${r * Math.cos(a * Math.PI / 180)}" y2="${r * Math.sin(a * Math.PI / 180)}" stroke="var(--art)" stroke-width="5" stroke-linecap="round"/><circle cx="${r * Math.cos(a * Math.PI / 180)}" cy="${r * Math.sin(a * Math.PI / 180)}" r="6" fill="var(--art)"/>` : '');
-        $('#ax-out').textContent = (I || F) ? `${a}°` : '—'; $('#ax-c').innerHTML = (I || F) ? `<b>${axisClass(a)}</b>. ${a < -30 && a >= -90 ? 'Nedenler: LAFB, inferior MI, LVH, WPW, pacing.' : a > 90 && a <= 180 ? 'Nedenler: RVH, LPFB, lateral MI, akut PE, KOAH, dekstrokardi, normal çocuk.' : a < -90 ? 'VT, ters takılmış elektrot, ciddi hiperkalemi düşün.' : 'Normal aralık: −30° ile +90°.'}` : '';
+        $('#ax-out').textContent = (I || F) ? `${a}°` : '—'; $('#ax-c').innerHTML = (I || F) ? `<b>${axisClass(a)}</b>. ${a < -30 && a >= -90 ? T('Nedenler: LAFB, inferior MI, LVH, WPW, pacing.', 'Causes: LAFB, inferior MI, LVH, WPW, pacing.') : a > 90 && a <= 180 ? T('Nedenler: RVH, LPFB, lateral MI, akut PE, KOAH, dekstrokardi, normal çocuk.', 'Causes: RVH, LPFB, lateral MI, acute PE, COPD, dextrocardia, normal child.') : a < -90 ? T('VT, ters takılmış elektrot, ciddi hiperkalemi düşün.', 'Think of VT, reversed leads, severe hyperkalaemia.') : T('Normal aralık: −30° ile +90°.', 'Normal range: −30° to +90°.')}` : '';
       };
       $('#ax-i').addEventListener('input', updAx); $('#ax-f').addEventListener('input', updAx); updAx();
       const updQT = () => { const qt = +$('#qt').value, hr = +$('#qthr').value; if (!qt || !hr) return; const rr = 60 / hr; const b = qt / Math.sqrt(rr), f = qt / Math.cbrt(rr), fr = qt + 154 * (1 - rr); const cls = v => v > 500 ? '<span class="tag a">yüksek risk</span>' : v > 460 ? '<span class="tag c">uzun</span>' : v < 340 ? '<span class="tag v">kısa</span>' : '<span class="tag g">normal</span>'; $('#qt-out').innerHTML = `<dt>RR</dt><dd>${Math.round(rr * 1000)} ms</dd><dt>Bazett</dt><dd>${Math.round(b)} ms ${cls(b)}</dd><dt>Fridericia</dt><dd>${Math.round(f)} ms ${cls(f)}</dd><dt>Framingham</dt><dd>${Math.round(fr)} ms ${cls(fr)}</dd>`; };
       ['#qt', '#qthr'].forEach(s => $(s).addEventListener('input', updQT)); updQT();
-      const updRR = () => { const n = +$('#rr').value; $('#rr-out').textContent = n > 0 ? `${Math.round(1500 / n)}/dk  (RR ${n * 40} ms)` : '—'; }; $('#rr').addEventListener('input', updRR); updRR();
+      const updRR = () => { const n = +$('#rr').value; $('#rr-out').textContent = n > 0 ? `${Math.round(1500 / n)}${T('/dk', '/min')}  (RR ${n * 40} ms)` : '—'; }; $('#rr').addEventListener('input', updRR); updRR();
       const updL = () => { const sl = +$('#sv1').value + +$('#rv5').value, cor = +$('#ravl').value + +$('#sv3').value, lim = $('#sex').value === 'e' ? 28 : 20; $('#lvh-out').innerHTML = `<dt>Sokolow–Lyon</dt><dd>${sl} mm ${sl >= 35 ? '<span class="tag a">LVH</span>' : '<span class="tag g">negatif</span>'}</dd><dt>Cornell voltaj</dt><dd>${cor} mm ${cor > lim ? '<span class="tag a">LVH</span>' : '<span class="tag g">negatif</span>'}</dd>`; };
       ['#sv1', '#rv5', '#ravl', '#sv3', '#sex'].forEach(s => $(s).addEventListener('input', updL)); updL();
     }
@@ -294,7 +296,7 @@
         const opts = [P, ...others].sort(() => Math.random() - .5);
         KA.ECG.draw12($('#ev-ecg canvas'), P);
         $('#ev-opts').innerHTML = opts.map(o => `<button type="button" data-id="${o.id}">${esc(o.name)}</button>`).join(''); $('#ev-exp').innerHTML = '';
-        $('#ev-opts').onclick = e => { const b = e.target.closest('button'); if (!b || $('#ev-opts').dataset.done === '1') return; $('#ev-opts').dataset.done = '1'; sc.n++; const ok = b.dataset.id === P.id; if (ok) sc.ok++; $$('#ev-opts button').forEach(x => x.classList.add(x.dataset.id === P.id ? 'ok' : x === b ? 'no' : 'x')); $('#ev-score').textContent = `${sc.ok}/${sc.n} doğru`; $('#ev-exp').innerHTML = `<div class="box ${ok ? 'g' : ''}"><b>${ok ? 'Doğru.' : 'Yanlış.'}</b> ${esc(P.dx)}</div>${ul(P.find)}<button class="btn pri" type="button" id="ev-next">Sonraki EKG</button>`; $('#ev-next').onclick = () => { $('#ev-opts').dataset.done = ''; next(); }; };
+        $('#ev-opts').onclick = e => { const b = e.target.closest('button'); if (!b || $('#ev-opts').dataset.done === '1') return; $('#ev-opts').dataset.done = '1'; sc.n++; const ok = b.dataset.id === P.id; if (ok) sc.ok++; $$('#ev-opts button').forEach(x => x.classList.add(x.dataset.id === P.id ? 'ok' : x === b ? 'no' : 'x')); $('#ev-score').textContent = `${sc.ok}/${sc.n} ${T('doğru', 'correct')}`; $('#ev-exp').innerHTML = `<div class="box ${ok ? 'g' : ''}"><b>${ok ? 'Doğru.' : 'Yanlış.'}</b> ${esc(P.dx)}</div>${ul(P.find)}<button class="btn pri" type="button" id="ev-next">Sonraki EKG</button>`; $('#ev-next').onclick = () => { $('#ev-opts').dataset.done = ''; next(); }; };
       };
       next();
     }
@@ -322,7 +324,7 @@
   function selSnd(k) {
     const s = KA.SOUNDS[k]; if (!s) return; sndCur = k; S.snd = k; save(); KA.Sound.stop(); $('#snd-play').textContent = 'Dinle';
     $$('#snd-list .chip').forEach(c => c.classList.toggle('on', c.dataset.k === k));
-    $('#snd-info').innerHTML = `<h2>${esc(s.n)}</h2><p class="lead">${esc(s.d)}</p><p class="small mut">En iyi duyulduğu odak: ${s.site.map(x => KA.AUSC.find(a => a.k === x).n).join(', ')}</p>`;
+    $('#snd-info').innerHTML = `<h2>${esc(s.n)}</h2><p class="lead">${esc(s.d)}</p><p class="small mut">${T('En iyi duyulduğu odak:', 'Best heard at:')} ${s.site.map(x => KA.AUSC.find(a => a.k === x).n).join(', ')}</p>`;
     const rel = KA.DISEASES.filter(d => d.snd === k).map(d => d.id); $('#snd-rel').innerHTML = rel.length ? sec('İlgili hastalıklar', disChips(rel)) : '';
     KA.Sound.drawPhono($('#phono'), s.spec);
   }
@@ -335,7 +337,7 @@
       <div class="phono" style="margin-top:12px"><canvas id="phono" style="height:160px"></canvas></div><div id="snd-rel" style="margin-top:12px"></div></div>
       <div class="card" style="margin-top:16px"><h3>Üfürüm derecelendirmesi (Levine)</h3><table><tbody>${[['1/6', 'Çok hafif, dikkatle duyulur'], ['2/6', 'Hafif ama hemen duyulur'], ['3/6', 'Orta şiddette, tril yok'], ['4/6', 'Yüksek sesli + palpabl tril'], ['5/6', 'Steteskop kenarı göğse değince duyulur'], ['6/6', 'Steteskop göğse değmeden duyulur']].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table><p class="small mut" style="margin-top:8px">Diyastolik üfürümler ve ≥3/6 sistolik üfürümler genellikle organiktir ve ekokardiyografi gerektirir.</p></div></div></div>`;
     $('#snd-list').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) selSnd(c.dataset.k); });
-    $('.chest').addEventListener('click', e => { const p = e.target.closest('.pt'); if (!p) return; const A = KA.AUSC.find(a => a.k === p.dataset.k); sndPoint = A.k; $('#pt-info').innerHTML = `<b>${A.n}</b> — ${A.w}. Burada en iyi duyulanlar: ${Object.entries(KA.SOUNDS).filter(([, s]) => s.site.includes(A.k)).map(([k, s]) => `<button class="chip" type="button" data-sk="${k}" style="margin:2px">${esc(s.n)}</button>`).join('')}`; $$('.chest .pt circle:first-child').forEach(c => c.setAttribute('opacity', c.parentElement === p ? '.5' : '.18')); });
+    $('.chest').addEventListener('click', e => { const p = e.target.closest('.pt'); if (!p) return; const A = KA.AUSC.find(a => a.k === p.dataset.k); sndPoint = A.k; $('#pt-info').innerHTML = `<b>${A.n}</b> — ${A.w}. ${T('Burada en iyi duyulanlar:', 'Best heard here:')} ${Object.entries(KA.SOUNDS).filter(([, s]) => s.site.includes(A.k)).map(([k, s]) => `<button class="chip" type="button" data-sk="${k}" style="margin:2px">${esc(s.n)}</button>`).join('')}`; $$('.chest .pt circle:first-child').forEach(c => c.setAttribute('opacity', c.parentElement === p ? '.5' : '.18')); });
     $('#pt-info').addEventListener('click', e => { const c = e.target.closest('[data-sk]'); if (c) selSnd(c.dataset.sk); });
     $('#snd-play').addEventListener('click', e => { if (KA.Sound.playing()) { KA.Sound.stop(); e.target.textContent = 'Dinle'; } else { if (KA.Sound.play(KA.SOUNDS[sndCur].spec)) e.target.textContent = 'Durdur'; else toast('Bu tarayıcıda ses çalınamıyor.'); } });
     new ResizeObserver(() => sndCur && KA.Sound.drawPhono($('#phono'), KA.SOUNDS[sndCur].spec, -1)).observe($('#phono'));
@@ -404,16 +406,16 @@
   /* ---------- arama ---------- */
   function initSearch() {
     const idx = [
-      ...KA.DISEASES.map(d => ({ l: d.n, s: 'Hastalık · ' + KA.DCATS[d.cat], f: () => go('hastaliklar', () => selDis(d.id)) })),
-      ...KA.ARR.map(d => ({ l: d.n, s: 'Aritmi', f: () => go('aritmiler', () => selArr(d.id)) })),
-      ...KA.DRUGS.map(d => ({ l: d.n, s: 'İlaç · ' + KA.DGROUPS[d.g], f: () => go('tedavi', () => selDrug(d.id)) })),
-      ...KA.PROCS.map(d => ({ l: d.n, s: 'Girişim', f: () => go('tedavi', () => selDrug('p:' + d.id)) })),
-      ...KA.PATTERNS.map(d => ({ l: d.name, s: 'EKG deseni', f: () => go('ekg', () => { S.ekgTab = 'atlas'; ekgTab('atlas'); selPat(d.id); }) })),
-      ...Object.entries(KA.ANAT).filter(([k, a]) => a.n && k !== 'pa2').map(([k, a]) => ({ l: a.n, s: 'Anatomi', f: () => go('anatomi', () => selAnat(k)) })),
-      ...Object.entries(KA.SOUNDS).map(([k, s]) => ({ l: s.n, s: 'Kalp sesi', f: () => go('oskultasyon', () => selSnd(k)) }))
+      ...KA.DISEASES.map(d => ({ l: d.n, s: T('Hastalık · ', 'Disease · ') + KA.DCATS[d.cat], f: () => go('hastaliklar', () => selDis(d.id)) })),
+      ...KA.ARR.map(d => ({ l: d.n, s: T('Aritmi', 'Arrhythmia'), f: () => go('aritmiler', () => selArr(d.id)) })),
+      ...KA.DRUGS.map(d => ({ l: d.n, s: T('İlaç · ', 'Drug · ') + KA.DGROUPS[d.g], f: () => go('tedavi', () => selDrug(d.id)) })),
+      ...KA.PROCS.map(d => ({ l: d.n, s: T('Girişim', 'Procedure'), f: () => go('tedavi', () => selDrug('p:' + d.id)) })),
+      ...KA.PATTERNS.map(d => ({ l: d.name, s: T('EKG deseni', 'ECG pattern'), f: () => go('ekg', () => { S.ekgTab = 'atlas'; ekgTab('atlas'); selPat(d.id); }) })),
+      ...Object.entries(KA.ANAT).filter(([k, a]) => a.n && k !== 'pa2').map(([k, a]) => ({ l: a.n, s: T('Anatomi', 'Anatomy'), f: () => go('anatomi', () => selAnat(k)) })),
+      ...Object.entries(KA.SOUNDS).map(([k, s]) => ({ l: s.n, s: T('Kalp sesi', 'Heart sound'), f: () => go('oskultasyon', () => selSnd(k)) }))
     ];
     const q = $('#q'), res = $('#qres'); let hits = [];
-    const norm = s => s.toLocaleLowerCase('tr');
+    const norm = s => s.toLocaleLowerCase(LOC);
     q.addEventListener('input', () => { const v = norm(q.value.trim()); if (v.length < 2) { res.hidden = true; return; } hits = idx.filter(x => norm(x.l + ' ' + x.s).includes(v)).slice(0, 12); res.innerHTML = hits.length ? hits.map((h, i) => `<button type="button" data-i="${i}">${esc(h.l)}<small>${esc(h.s)}</small></button>`).join('') : '<p class="mut" style="padding:10px">Sonuç yok</p>'; res.hidden = false; });
     res.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hits[+b.dataset.i].f(); res.hidden = true; q.value = ''; });
     q.addEventListener('keydown', e => { if (e.key === 'Enter' && hits[0]) { hits[0].f(); res.hidden = true; q.value = ''; } if (e.key === 'Escape') res.hidden = true; });
@@ -430,6 +432,7 @@
   function loop(now) { const dt = Math.min(64, now - last); last = now; try { if (cur && TICK[cur] && !document.hidden) TICK[cur](reduce && cur !== 'aritmiler' ? dt * .5 : dt); } catch (e) { console.error(e); } requestAnimationFrame(loop); }
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur === 'ekg' && S.ekgTab === 'atlas') selPat(S.pat); }, 200); });
   $('#loading').remove();
+  const lb = $('#lang'); if (lb) { lb.textContent = KA.LANG === 'en' ? 'TR' : 'EN'; lb.title = KA.LANG === 'en' ? 'Türkçe' : 'English'; lb.addEventListener('click', () => KA.setLang(KA.LANG === 'en' ? 'tr' : 'en')); }
   initSearch();
   show(location.hash.slice(1) || 'anatomi');
   requestAnimationFrame(loop);
